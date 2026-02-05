@@ -2,18 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-// Use every 3rd frame to reduce from 192 to 64 images (much faster loading)
-const FRAME_STEP = 3;
+// Optimized: Only 48 frames (every 4th frame from 0-188)
 const FRAMES: string[] = [];
-
-for (let i = 0; i < 192; i += FRAME_STEP) {
+for (let i = 0; i <= 188; i += 4) {
   const paddedNum = i.toString().padStart(3, '0');
-  // Alternate between delay values based on original pattern
-  const delay = i % 2 === 0 ? '0.042s' : '0.041s';
+  const delay = i % 8 === 0 ? '0.042s' : '0.041s';
   FRAMES.push(`frame_${paddedNum}_delay-${delay}.jpg`);
 }
 
-const totalFrames = FRAMES.length;
+const totalFrames = FRAMES.length; // 48 frames
 
 export default function ScrollSequence() {
   const [currentFrame, setCurrentFrame] = useState(0);
@@ -21,41 +18,38 @@ export default function ScrollSequence() {
   const [criticalLoaded, setCriticalLoaded] = useState(false);
   const imagesRef = useRef<HTMLImageElement[]>([]);
 
-  // Progressive image loading - load critical frames first, then rest
+  // Load images - critical first, then rest
   useEffect(() => {
     let mounted = true;
-    const criticalFrames = 10; // Load first 10 frames immediately
+    const criticalFrames = 8;
 
-    // Load critical frames first (first 10)
+    // Load first 8 frames immediately
     const loadCritical = async () => {
-      const promises = [];
-      for (let i = 0; i < Math.min(criticalFrames, totalFrames); i++) {
-        promises.push(
-          new Promise<void>((resolve) => {
-            const img = new Image();
-            img.src = `/sequence/${FRAMES[i]}`;
-            img.onload = () => {
-              if (mounted) {
-                imagesRef.current[i] = img;
-                setLoadedCount(prev => prev + 1);
-              }
-              resolve();
-            };
-            img.onerror = () => resolve(); // Don't block on errors
-          })
-        );
-      }
+      const promises = FRAMES.slice(0, criticalFrames).map((frame, i) =>
+        new Promise<void>((resolve) => {
+          const img = new Image();
+          img.src = `/sequence/${frame}`;
+          img.onload = () => {
+            if (mounted) {
+              imagesRef.current[i] = img;
+              setLoadedCount(prev => prev + 1);
+            }
+            resolve();
+          };
+          img.onerror = () => resolve();
+        })
+      );
       await Promise.all(promises);
       if (mounted) setCriticalLoaded(true);
     };
 
-    // Load remaining frames in background
+    // Load remaining in background
     const loadRemaining = async () => {
       for (let i = criticalFrames; i < totalFrames; i++) {
         if (!mounted) break;
+        const img = new Image();
+        img.src = `/sequence/${FRAMES[i]}`;
         await new Promise<void>((resolve) => {
-          const img = new Image();
-          img.src = `/sequence/${FRAMES[i]}`;
           img.onload = () => {
             if (mounted) {
               imagesRef.current[i] = img;
@@ -68,10 +62,7 @@ export default function ScrollSequence() {
       }
     };
 
-    loadCritical().then(() => {
-      loadRemaining();
-    });
-
+    loadCritical().then(loadRemaining);
     return () => { mounted = false; };
   }, []);
 
@@ -83,7 +74,7 @@ export default function ScrollSequence() {
       if (!ticking) {
         requestAnimationFrame(() => {
           const scrollTop = window.scrollY;
-          const maxScroll = 3000;
+          const maxScroll = 2800;
           const progress = Math.min(scrollTop / maxScroll, 1);
           const frame = Math.min(Math.floor(progress * totalFrames), totalFrames - 1);
           setCurrentFrame(frame);
@@ -97,29 +88,12 @@ export default function ScrollSequence() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Get image source - use current frame or fallback to nearest loaded
-  const getImageSrc = () => {
-    if (imagesRef.current[currentFrame]) {
-      return `/sequence/${FRAMES[currentFrame]}`;
-    }
-    // Fallback to nearest loaded frame
-    for (let offset = 0; offset < totalFrames; offset++) {
-      if (imagesRef.current[currentFrame - offset]) {
-        return `/sequence/${FRAMES[currentFrame - offset]}`;
-      }
-      if (imagesRef.current[currentFrame + offset]) {
-        return `/sequence/${FRAMES[currentFrame + offset]}`;
-      }
-    }
-    return `/sequence/${FRAMES[0]}`;
-  };
-
-  const imageSrc = getImageSrc();
+  const imageSrc = `/sequence/${FRAMES[currentFrame] || FRAMES[0]}`;
   
-  // Calculate fade out opacity for last frames
-  const fadeStartFrame = Math.floor(totalFrames * 0.85);
-  const fadeOutOpacity = currentFrame > fadeStartFrame 
-    ? 1 - (currentFrame - fadeStartFrame) / (totalFrames - fadeStartFrame) 
+  // Fade out in last 15% of frames
+  const fadeStart = Math.floor(totalFrames * 0.85);
+  const fadeOutOpacity = currentFrame > fadeStart 
+    ? 1 - (currentFrame - fadeStart) / (totalFrames - fadeStart) 
     : 1;
   
   const isVisible = fadeOutOpacity > 0;
@@ -127,9 +101,7 @@ export default function ScrollSequence() {
 
   return (
     <>
-      {/* Scroll space */}
-      <div style={{ height: '3400px', position: 'relative', width: '100%' }}>
-        {/* Fixed image */}
+      <div style={{ height: '3000px', position: 'relative', width: '100%' }}>
         {isVisible && (
           <div
             style={{
@@ -141,7 +113,7 @@ export default function ScrollSequence() {
               justifyContent: 'center',
               zIndex: 10,
               opacity: fadeOutOpacity,
-              transition: 'opacity 0.1s ease-out',
+              transition: 'opacity 0.15s ease-out',
             }}
           >
             {criticalLoaded ? (
@@ -173,15 +145,11 @@ export default function ScrollSequence() {
                 }}>
                   {loadProgress}%
                 </div>
-                <style>{`
-                  @keyframes spin {
-                    to { transform: rotate(360deg); }
-                  }
-                `}</style>
+                <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
               </div>
             )}
 
-            {/* Gradient overlay to hide watermarks */}
+            {/* Gradient overlay */}
             <div
               style={{
                 position: 'absolute',
@@ -194,8 +162,8 @@ export default function ScrollSequence() {
               }}
             />
 
-            {/* Order button - fades out after certain scroll */}
-            {currentFrame < Math.floor(totalFrames * 0.3) && (
+            {/* Order button */}
+            {currentFrame < 15 && (
               <button
                 style={{
                   position: 'absolute',
@@ -210,11 +178,9 @@ export default function ScrollSequence() {
                   borderRadius: '8px',
                   border: 'none',
                   cursor: 'pointer',
-                  transition: 'background-color 0.2s ease',
+                  transition: 'all 0.2s ease',
                   zIndex: 20,
-                  opacity: currentFrame > Math.floor(totalFrames * 0.2) 
-                    ? 1 - (currentFrame - Math.floor(totalFrames * 0.2)) / (Math.floor(totalFrames * 0.1))
-                    : 1,
+                  opacity: currentFrame > 10 ? 1 - (currentFrame - 10) / 5 : 1,
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
@@ -226,7 +192,6 @@ export default function ScrollSequence() {
                 ORDER NOW
               </button>
             )}
-
           </div>
         )}
       </div>

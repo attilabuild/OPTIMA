@@ -10,7 +10,7 @@ export default function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
       // Show navbar earlier as scroll sequence fades
-      setVisible(window.scrollY > 2600);
+      setVisible(window.scrollY > 2400);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
