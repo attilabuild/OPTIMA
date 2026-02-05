@@ -2,93 +2,77 @@
 
 import { useEffect, useRef, useState } from 'react';
 
-// All frame filenames
-const FRAMES = [
-  'frame_000_delay-0.042s.jpg', 'frame_001_delay-0.041s.jpg', 'frame_002_delay-0.042s.jpg',
-  'frame_003_delay-0.042s.jpg', 'frame_004_delay-0.041s.jpg', 'frame_005_delay-0.042s.jpg',
-  'frame_006_delay-0.042s.jpg', 'frame_007_delay-0.041s.jpg', 'frame_008_delay-0.042s.jpg',
-  'frame_009_delay-0.042s.jpg', 'frame_010_delay-0.041s.jpg', 'frame_011_delay-0.042s.jpg',
-  'frame_012_delay-0.042s.jpg', 'frame_013_delay-0.041s.jpg', 'frame_014_delay-0.042s.jpg',
-  'frame_015_delay-0.042s.jpg', 'frame_016_delay-0.041s.jpg', 'frame_017_delay-0.042s.jpg',
-  'frame_018_delay-0.042s.jpg', 'frame_019_delay-0.041s.jpg', 'frame_020_delay-0.042s.jpg',
-  'frame_021_delay-0.042s.jpg', 'frame_022_delay-0.041s.jpg', 'frame_023_delay-0.042s.jpg',
-  'frame_024_delay-0.042s.jpg', 'frame_025_delay-0.041s.jpg', 'frame_026_delay-0.042s.jpg',
-  'frame_027_delay-0.042s.jpg', 'frame_028_delay-0.041s.jpg', 'frame_029_delay-0.042s.jpg',
-  'frame_030_delay-0.042s.jpg', 'frame_031_delay-0.041s.jpg', 'frame_032_delay-0.042s.jpg',
-  'frame_033_delay-0.042s.jpg', 'frame_034_delay-0.041s.jpg', 'frame_035_delay-0.042s.jpg',
-  'frame_036_delay-0.042s.jpg', 'frame_037_delay-0.041s.jpg', 'frame_038_delay-0.042s.jpg',
-  'frame_039_delay-0.042s.jpg', 'frame_040_delay-0.041s.jpg', 'frame_041_delay-0.042s.jpg',
-  'frame_042_delay-0.042s.jpg', 'frame_043_delay-0.041s.jpg', 'frame_044_delay-0.042s.jpg',
-  'frame_045_delay-0.042s.jpg', 'frame_046_delay-0.041s.jpg', 'frame_047_delay-0.042s.jpg',
-  'frame_048_delay-0.042s.jpg', 'frame_049_delay-0.041s.jpg', 'frame_050_delay-0.042s.jpg',
-  'frame_051_delay-0.042s.jpg', 'frame_052_delay-0.041s.jpg', 'frame_053_delay-0.042s.jpg',
-  'frame_054_delay-0.042s.jpg', 'frame_055_delay-0.041s.jpg', 'frame_056_delay-0.042s.jpg',
-  'frame_057_delay-0.042s.jpg', 'frame_058_delay-0.041s.jpg', 'frame_059_delay-0.042s.jpg',
-  'frame_060_delay-0.042s.jpg', 'frame_061_delay-0.041s.jpg', 'frame_062_delay-0.042s.jpg',
-  'frame_063_delay-0.042s.jpg', 'frame_064_delay-0.041s.jpg', 'frame_065_delay-0.042s.jpg',
-  'frame_066_delay-0.042s.jpg', 'frame_067_delay-0.041s.jpg', 'frame_068_delay-0.042s.jpg',
-  'frame_069_delay-0.042s.jpg', 'frame_070_delay-0.041s.jpg', 'frame_071_delay-0.042s.jpg',
-  'frame_072_delay-0.042s.jpg', 'frame_073_delay-0.041s.jpg', 'frame_074_delay-0.042s.jpg',
-  'frame_075_delay-0.042s.jpg', 'frame_076_delay-0.041s.jpg', 'frame_077_delay-0.042s.jpg',
-  'frame_078_delay-0.042s.jpg', 'frame_079_delay-0.041s.jpg', 'frame_080_delay-0.042s.jpg',
-  'frame_081_delay-0.042s.jpg', 'frame_082_delay-0.041s.jpg', 'frame_083_delay-0.042s.jpg',
-  'frame_084_delay-0.042s.jpg', 'frame_085_delay-0.041s.jpg', 'frame_086_delay-0.042s.jpg',
-  'frame_087_delay-0.042s.jpg', 'frame_088_delay-0.041s.jpg', 'frame_089_delay-0.042s.jpg',
-  'frame_090_delay-0.042s.jpg', 'frame_091_delay-0.041s.jpg', 'frame_092_delay-0.042s.jpg',
-  'frame_093_delay-0.042s.jpg', 'frame_094_delay-0.041s.jpg', 'frame_095_delay-0.042s.jpg',
-  'frame_096_delay-0.042s.jpg', 'frame_097_delay-0.041s.jpg', 'frame_098_delay-0.042s.jpg',
-  'frame_099_delay-0.042s.jpg', 'frame_100_delay-0.041s.jpg', 'frame_101_delay-0.042s.jpg',
-  'frame_102_delay-0.042s.jpg', 'frame_103_delay-0.041s.jpg', 'frame_104_delay-0.042s.jpg',
-  'frame_105_delay-0.042s.jpg', 'frame_106_delay-0.041s.jpg', 'frame_107_delay-0.042s.jpg',
-  'frame_108_delay-0.042s.jpg', 'frame_109_delay-0.041s.jpg', 'frame_110_delay-0.042s.jpg',
-  'frame_111_delay-0.042s.jpg', 'frame_112_delay-0.041s.jpg', 'frame_113_delay-0.042s.jpg',
-  'frame_114_delay-0.042s.jpg', 'frame_115_delay-0.041s.jpg', 'frame_116_delay-0.042s.jpg',
-  'frame_117_delay-0.042s.jpg', 'frame_118_delay-0.041s.jpg', 'frame_119_delay-0.042s.jpg',
-  'frame_120_delay-0.042s.jpg', 'frame_121_delay-0.041s.jpg', 'frame_122_delay-0.042s.jpg',
-  'frame_123_delay-0.042s.jpg', 'frame_124_delay-0.041s.jpg', 'frame_125_delay-0.042s.jpg',
-  'frame_126_delay-0.042s.jpg', 'frame_127_delay-0.041s.jpg', 'frame_128_delay-0.042s.jpg',
-  'frame_129_delay-0.042s.jpg', 'frame_130_delay-0.041s.jpg', 'frame_131_delay-0.042s.jpg',
-  'frame_132_delay-0.042s.jpg', 'frame_133_delay-0.041s.jpg', 'frame_134_delay-0.042s.jpg',
-  'frame_135_delay-0.042s.jpg', 'frame_136_delay-0.041s.jpg', 'frame_137_delay-0.042s.jpg',
-  'frame_138_delay-0.042s.jpg', 'frame_139_delay-0.041s.jpg', 'frame_140_delay-0.042s.jpg',
-  'frame_141_delay-0.042s.jpg', 'frame_142_delay-0.041s.jpg', 'frame_143_delay-0.042s.jpg',
-  'frame_144_delay-0.042s.jpg', 'frame_145_delay-0.041s.jpg', 'frame_146_delay-0.042s.jpg',
-  'frame_147_delay-0.042s.jpg', 'frame_148_delay-0.041s.jpg', 'frame_149_delay-0.042s.jpg',
-  'frame_150_delay-0.042s.jpg', 'frame_151_delay-0.041s.jpg', 'frame_152_delay-0.042s.jpg',
-  'frame_153_delay-0.042s.jpg', 'frame_154_delay-0.041s.jpg', 'frame_155_delay-0.042s.jpg',
-  'frame_156_delay-0.042s.jpg', 'frame_157_delay-0.041s.jpg', 'frame_158_delay-0.042s.jpg',
-  'frame_159_delay-0.042s.jpg', 'frame_160_delay-0.041s.jpg', 'frame_161_delay-0.042s.jpg',
-  'frame_162_delay-0.042s.jpg', 'frame_163_delay-0.041s.jpg', 'frame_164_delay-0.042s.jpg',
-  'frame_165_delay-0.042s.jpg', 'frame_166_delay-0.041s.jpg', 'frame_167_delay-0.042s.jpg',
-  'frame_168_delay-0.042s.jpg', 'frame_169_delay-0.041s.jpg', 'frame_170_delay-0.042s.jpg',
-  'frame_171_delay-0.042s.jpg', 'frame_172_delay-0.041s.jpg', 'frame_173_delay-0.042s.jpg',
-  'frame_174_delay-0.042s.jpg', 'frame_175_delay-0.041s.jpg', 'frame_176_delay-0.042s.jpg',
-  'frame_177_delay-0.042s.jpg', 'frame_178_delay-0.041s.jpg', 'frame_179_delay-0.042s.jpg',
-  'frame_180_delay-0.042s.jpg', 'frame_181_delay-0.041s.jpg', 'frame_182_delay-0.042s.jpg',
-  'frame_183_delay-0.042s.jpg', 'frame_184_delay-0.041s.jpg', 'frame_185_delay-0.042s.jpg',
-  'frame_186_delay-0.042s.jpg', 'frame_187_delay-0.041s.jpg', 'frame_188_delay-0.042s.jpg',
-  'frame_189_delay-0.042s.jpg', 'frame_190_delay-0.041s.jpg', 'frame_191_delay-0.042s.jpg',
-];
+// Use every 3rd frame to reduce from 192 to 64 images (much faster loading)
+const FRAME_STEP = 3;
+const FRAMES: string[] = [];
+
+for (let i = 0; i < 192; i += FRAME_STEP) {
+  const paddedNum = i.toString().padStart(3, '0');
+  // Alternate between delay values based on original pattern
+  const delay = i % 2 === 0 ? '0.042s' : '0.041s';
+  FRAMES.push(`frame_${paddedNum}_delay-${delay}.jpg`);
+}
 
 const totalFrames = FRAMES.length;
 
 export default function ScrollSequence() {
   const [currentFrame, setCurrentFrame] = useState(0);
-  const [loaded, setLoaded] = useState(false);
+  const [loadedCount, setLoadedCount] = useState(0);
+  const [criticalLoaded, setCriticalLoaded] = useState(false);
   const imagesRef = useRef<HTMLImageElement[]>([]);
 
-  // Preload all images
+  // Progressive image loading - load critical frames first, then rest
   useEffect(() => {
-    let count = 0;
-    for (let i = 0; i < totalFrames; i++) {
-      const img = new Image();
-      img.src = `/sequence/${FRAMES[i]}`;
-      img.onload = () => {
-        count++;
-        if (count === totalFrames) setLoaded(true);
-      };
-      imagesRef.current[i] = img;
-    }
+    let mounted = true;
+    const criticalFrames = 10; // Load first 10 frames immediately
+
+    // Load critical frames first (first 10)
+    const loadCritical = async () => {
+      const promises = [];
+      for (let i = 0; i < Math.min(criticalFrames, totalFrames); i++) {
+        promises.push(
+          new Promise<void>((resolve) => {
+            const img = new Image();
+            img.src = `/sequence/${FRAMES[i]}`;
+            img.onload = () => {
+              if (mounted) {
+                imagesRef.current[i] = img;
+                setLoadedCount(prev => prev + 1);
+              }
+              resolve();
+            };
+            img.onerror = () => resolve(); // Don't block on errors
+          })
+        );
+      }
+      await Promise.all(promises);
+      if (mounted) setCriticalLoaded(true);
+    };
+
+    // Load remaining frames in background
+    const loadRemaining = async () => {
+      for (let i = criticalFrames; i < totalFrames; i++) {
+        if (!mounted) break;
+        await new Promise<void>((resolve) => {
+          const img = new Image();
+          img.src = `/sequence/${FRAMES[i]}`;
+          img.onload = () => {
+            if (mounted) {
+              imagesRef.current[i] = img;
+              setLoadedCount(prev => prev + 1);
+            }
+            resolve();
+          };
+          img.onerror = () => resolve();
+        });
+      }
+    };
+
+    loadCritical().then(() => {
+      loadRemaining();
+    });
+
+    return () => { mounted = false; };
   }, []);
 
   // Scroll handler
@@ -113,13 +97,33 @@ export default function ScrollSequence() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const imageSrc = `/sequence/${FRAMES[currentFrame]}`;
+  // Get image source - use current frame or fallback to nearest loaded
+  const getImageSrc = () => {
+    if (imagesRef.current[currentFrame]) {
+      return `/sequence/${FRAMES[currentFrame]}`;
+    }
+    // Fallback to nearest loaded frame
+    for (let offset = 0; offset < totalFrames; offset++) {
+      if (imagesRef.current[currentFrame - offset]) {
+        return `/sequence/${FRAMES[currentFrame - offset]}`;
+      }
+      if (imagesRef.current[currentFrame + offset]) {
+        return `/sequence/${FRAMES[currentFrame + offset]}`;
+      }
+    }
+    return `/sequence/${FRAMES[0]}`;
+  };
+
+  const imageSrc = getImageSrc();
   
-  // Calculate fade out opacity for last frames (starts at frame 160)
-  const fadeOutOpacity = currentFrame > 160 ? 1 - (currentFrame - 160) / 32 : 1;
+  // Calculate fade out opacity for last frames
+  const fadeStartFrame = Math.floor(totalFrames * 0.85);
+  const fadeOutOpacity = currentFrame > fadeStartFrame 
+    ? 1 - (currentFrame - fadeStartFrame) / (totalFrames - fadeStartFrame) 
+    : 1;
   
-  // Hide the fixed element completely after animation is done
   const isVisible = fadeOutOpacity > 0;
+  const loadProgress = Math.round((loadedCount / totalFrames) * 100);
 
   return (
     <>
@@ -140,7 +144,7 @@ export default function ScrollSequence() {
               transition: 'opacity 0.1s ease-out',
             }}
           >
-            {loaded ? (
+            {criticalLoaded ? (
               <img
                 src={imageSrc}
                 alt="OPTIMA"
@@ -157,11 +161,18 @@ export default function ScrollSequence() {
                     width: '40px',
                     height: '40px',
                     border: '3px solid rgba(255,255,255,0.1)',
-                    borderTopColor: '#fff',
+                    borderTopColor: '#3B82F6',
                     borderRadius: '50%',
                     animation: 'spin 1s linear infinite',
                   }}
                 />
+                <div style={{ 
+                  fontSize: '12px', 
+                  color: 'rgba(255,255,255,0.4)',
+                  fontFamily: 'monospace',
+                }}>
+                  {loadProgress}%
+                </div>
                 <style>{`
                   @keyframes spin {
                     to { transform: rotate(360deg); }
@@ -183,8 +194,8 @@ export default function ScrollSequence() {
               }}
             />
 
-            {/* Order button - fades out after frame 40 */}
-            {currentFrame < 60 && (
+            {/* Order button - fades out after certain scroll */}
+            {currentFrame < Math.floor(totalFrames * 0.3) && (
               <button
                 style={{
                   position: 'absolute',
@@ -201,7 +212,9 @@ export default function ScrollSequence() {
                   cursor: 'pointer',
                   transition: 'background-color 0.2s ease',
                   zIndex: 20,
-                  opacity: currentFrame > 40 ? 1 - (currentFrame - 40) / 20 : 1,
+                  opacity: currentFrame > Math.floor(totalFrames * 0.2) 
+                    ? 1 - (currentFrame - Math.floor(totalFrames * 0.2)) / (Math.floor(totalFrames * 0.1))
+                    : 1,
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.backgroundColor = 'rgba(255, 255, 255, 0.9)';
